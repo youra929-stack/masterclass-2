@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0B1A" />
+  <meta name="description" content="친구들과 함께하는 술게임 앱 — 한 잔 더" />
+  <title>한 잔 더</title>
+
+  <!-- Pretendard (CDN). 불러오기에 실패하면 style.css의 시스템 산세리프로 자동 대체됩니다. -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===================== 화면 1 : 홈 ===================== -->
+  <section id="screen-home" class="screen is-active">
+
+    <header class="home-header">
+      <h1 class="logo">한 잔 더</h1>
+      <p class="logo-sub">20세 이상 이용 권장 · 과음은 건강을 해칩니다</p>
+    </header>
+
+    <!-- 참가자 등록 -->
+    <div class="block">
+      <h2 class="block-title">참가자 <span id="player-count" class="count-badge">0 / 12</span></h2>
+
+      <form id="player-form" class="player-form" autocomplete="off">
+        <input
+          id="player-input"
+          class="text-input"
+          type="text"
+          placeholder="이름을 입력하세요"
+          maxlength="10"
+          aria-label="참가자 이름" />
+        <button id="add-btn" class="btn btn-add" type="submit">추가</button>
+      </form>
+
+      <p id="player-msg" class="hint" role="status" aria-live="polite"></p>
+
+      <ul id="player-list" class="player-list"></ul>
+      <p id="player-empty" class="empty-text">아직 등록된 참가자가 없습니다.</p>
+    </div>
+
+    <!-- 설정 -->
+    <div class="block">
+      <h2 class="block-title">수위</h2>
+      <div class="level-select" role="group" aria-label="수위 선택">
+        <button type="button" class="btn level-btn is-on" data-level="mild">
+          <span class="level-emoji">🥛</span>순한맛
+        </button>
+        <button type="button" class="btn level-btn" data-level="spicy">
+          <span class="level-emoji">🔥</span>매운맛
+        </button>
+      </div>
+
+      <label class="toggle-row" for="noalcohol-home">
+        <span class="toggle-label">
+          무알콜 모드
+          <small>‘마시기’를 대체 미션으로 바꿔요</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" id="noalcohol-home" class="noalcohol-input" />
+          <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+        </span>
+      </label>
+    </div>
+
+    <!-- 시작 -->
+    <div class="home-footer">
+      <button id="start-btn" class="btn btn-primary btn-block" type="button" disabled>게임 시작</button>
+      <p id="start-hint" class="hint hint-center">2명 이상 등록해주세요</p>
+    </div>
+  </section>
+
+  <!-- ===================== 화면 2 : 게임 ===================== -->
+  <section id="screen-game" class="screen">
+
+    <header class="game-header">
+      <button id="quit-btn" class="btn btn-ghost" type="button">← 그만하기</button>
+
+      <label class="toggle-mini" for="noalcohol-game" title="무알콜 모드">
+        <input type="checkbox" id="noalcohol-game" class="noalcohol-input" />
+        <span class="switch-track switch-track-sm" aria-hidden="true"><span class="switch-thumb"></span></span>
+        <span class="toggle-mini-text">무알콜</span>
+      </label>
+
+      <span id="round-label" class="round-label">1번째</span>
+    </header>
+
+    <!-- 카드 -->
+    <div id="card" class="card" role="button" tabindex="0" aria-label="탭하면 다음 카드">
+      <span id="card-badge" class="card-badge">벌칙</span>
+
+      <div class="card-body">
+        <!-- 벌칙 / 미니게임 -->
+        <p id="card-name" class="card-name"></p>
+        <p id="card-title" class="card-title"></p>
+        <p id="card-text" class="card-text"></p>
+
+        <!-- 밸런스게임 -->
+        <div id="card-balance" class="balance-wrap">
+          <p id="balance-topic" class="balance-topic"></p>
+          <div class="balance-option"><span id="option-a"></span></div>
+          <div class="balance-vs">VS</div>
+          <div class="balance-option balance-option-b"><span id="option-b"></span></div>
+          <p id="balance-guide" class="balance-guide"></p>
+        </div>
+      </div>
+
+      <p class="card-tap-hint">카드를 탭하면 다음 카드</p>
+    </div>
+
+    <!-- 하단 버튼 -->
+    <div class="game-footer">
+      <button id="next-btn" class="btn btn-primary btn-next" type="button">다음 카드</button>
+      <button id="pass-btn" class="btn btn-ghost btn-pass" type="button">패스</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
