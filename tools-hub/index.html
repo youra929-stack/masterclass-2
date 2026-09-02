@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>유라의 업무 도구함</title>
+<meta name="description" content="현장에서 직접 쓰려고 만든 도구들입니다 — 임유라 / JS NEXUS" />
+<meta name="theme-color" content="#143A5A" />
+<!-- Pretendard(웹폰트). 인터넷이 안 되면 아래 CSS의 시스템 한글 서체로 자동 대체됩니다. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+<script>
+/* ======================================================================
+ *  ↓↓↓  여기에 앱을 추가하세요  ↓↓↓
+ *
+ *  아래 APPS 목록 안에 { ... } 덩어리를 하나 더 붙여넣기만 하면
+ *  화면에 카드가 자동으로 늘어납니다. 이 파일의 다른 부분은
+ *  손댈 필요가 전혀 없습니다.
+ *
+ *  ── 복사해서 쓰는 빈 양식 (이 줄부터 아래 } 까지 복사) ───────────
+ *
+    {
+      name:        "",                 // 앱 이름
+      tagline:     "",                 // 한 줄 설명
+      description: "",                 // 조금 더 긴 설명 (2~3줄)
+      url:         "",                 // 링크 주소 (비워 두면 '준비중'으로 표시되고 클릭이 안 됩니다)
+      tags:        ["현장"],           // 분류 태그. 여러 개 가능 예: ["견적", "계약"]
+      status:      "개발중",           // 개발중 / 테스트중 / 운영중  중 하나
+      updated:     "2026.09.01"        // 마지막 수정일 (연.월.일)
+    },
+ *
+ *  ─────────────────────────────────────────────────────────────────
+ *  주의: 각 덩어리 끝에는 쉼표(,)가 있어야 합니다. 큰따옴표도 꼭 짝을 맞춰 주세요.
+ * ====================================================================== */
+
+const APPS = [
+
+  {
+    name:        "공사일보 작성기",
+    tagline:     "현장 일보를 양식대로 자동 정리해 PDF로 내보냅니다",
+    description: "현장에서 찍은 사진과 작업 내용을 입력하면 회사 표준 일보 양식으로 자동 정리됩니다. 날짜별로 저장되고, 그대로 PDF로 내려받아 결재에 올릴 수 있습니다.",
+    url:         "https://example.vercel.app",
+    tags:        ["현장", "문서"],
+    status:      "운영중",
+    updated:     "2026.08.28"
+  },
+
+  {
+    name:        "견적 비교 도구",
+    tagline:     "업체별 견적을 항목 단위로 나란히 비교합니다",
+    description: "여러 업체의 견적서를 항목별로 붙여 넣으면 단가와 총액을 한 표에서 비교해 줍니다. 항목이 빠졌거나 단가가 크게 튀는 곳을 자동으로 표시합니다.",
+    url:         "https://example.vercel.app",
+    tags:        ["견적", "계약"],
+    status:      "테스트중",
+    updated:     "2026.08.14"
+  },
+
+  {
+    name:        "매입약정 서류 체크",
+    tagline:     "약정 단계별 필요 서류와 제출 기한을 확인합니다",
+    description: "LH 매입약정 진행 단계에 맞춰 지금 준비해야 할 서류를 알려 줍니다. 제출 기한이 가까운 항목을 위로 올려 보여 주고, 담당자별로 나눠 볼 수 있습니다.",
+    url:         "",
+    tags:        ["계약", "문서"],
+    status:      "개발중",
+    updated:     "2026.07.30"
+  }
+
+];
+
+/* ── 페이지 기본 정보 (이름·소속·연락처를 바꾸고 싶을 때만 수정) ── */
+const PROFILE = {
+  org:      "JS NEXUS",
+  title:    "유라의 업무 도구함",
+  subtitle: "현장에서 직접 쓰려고 만든 도구들입니다",
+  name:     "임유라",
+  role:     "본부장 · LH매입약정 관리",
+  contact:  "사내 메신저 @yura",   // 연락 방법. 비워 두면 표시되지 않습니다.
+  email:    ""                     // 이메일. 비워 두면 표시되지 않습니다.
+};
+
+/* ↑↑↑ 여기까지만 수정하시면 됩니다. 아래는 화면을 그리는 코드입니다. ↑↑↑ */
+</script>
+
+<style>
+  :root{
+    --navy:#143A5A;
+    --accent:#1D5BA6;
+    --page:#F7F8F9;
+    --card:#FFFFFF;
+    --line:#E3E6EA;
+    --hair:#EEF0F3;
+    --ink:#1F2733;
+    --ink2:#5B6371;
+    --ink3:#8A929C;
+    --faint:#9AA1AB;
+    --chip:#F2F4F6;
+    --chip-line:#E7EAEE;
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--page);
+    color:var(--ink);
+    font-family:"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+                "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{ max-width:1200px; margin:0 auto; }
+
+  /* ── 상단 ───────────────────────────────── */
+  .head{ background:#fff; border-bottom:1px solid var(--line); }
+  .head-in{ padding:40px 20px 32px; }
+  .org{ font-size:11px; font-weight:600; letter-spacing:.14em; color:var(--ink3); margin-bottom:16px; }
+  h1{ margin:0; font-size:28px; line-height:1.25; font-weight:800; letter-spacing:-.02em; color:var(--navy); }
+  .sub{ margin:10px 0 0; font-size:15px; line-height:1.55; color:#4B5563; max-width:640px; }
+  .who{ margin-top:20px; padding-top:16px; border-top:1px solid var(--hair); font-size:12px; color:#6B7480; }
+
+  /* ── 검색 + 태그 ─────────────────────────── */
+  .controls{ background:#fff; border-bottom:1px solid var(--line); }
+  .controls-in{ padding:20px; display:flex; flex-direction:column; gap:14px; }
+  .search{
+    width:100%; font:inherit; font-size:15px; color:var(--ink);
+    padding:12px 14px; background:#fff;
+    border:1px solid #DCE0E6; border-radius:3px;
+  }
+  .search::placeholder{ color:var(--faint); }
+  .search:focus{ outline:none; border-color:var(--accent); box-shadow:0 0 0 3px rgba(29,91,166,.10); }
+  .tags{ display:flex; flex-wrap:wrap; gap:8px; }
+  .tag{
+    font:inherit; font-size:13px; font-weight:500; color:#4B5563;
+    background:#fff; border:1px solid #DCE0E6; border-radius:3px;
+    padding:8px 14px; cursor:pointer; white-space:nowrap;
+  }
+  .tag:hover{ border-color:#B9C1CB; }
+  .tag[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .tag:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* ── 목록 ───────────────────────────────── */
+  .list{ padding:28px 20px 56px; }
+  .meta{
+    display:flex; justify-content:space-between; align-items:baseline;
+    gap:12px; margin-bottom:16px; font-size:13px;
+  }
+  .meta .count{ font-weight:600; color:#6B7480; }
+  .meta .sort{ color:var(--ink3); }
+
+  .grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+
+  .card{
+    display:flex; flex-direction:column; gap:12px;
+    background:var(--card); border:1px solid var(--line); border-radius:4px;
+    padding:20px; text-decoration:none; color:inherit;
+    box-shadow:0 1px 2px rgba(20,58,90,.04);
+    transition:border-color .12s ease, box-shadow .12s ease;
+  }
+  a.card:hover{ border-color:var(--navy); box-shadow:0 2px 6px rgba(20,58,90,.07); }
+  a.card:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+  .card.soon{ background:#FCFCFD; cursor:default; }
+
+  .card-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .name{ font-size:17px; font-weight:700; line-height:1.35; letter-spacing:-.01em; color:var(--ink); }
+  .card.soon .name{ color:#6B7480; }
+  .tagline{ font-size:13px; line-height:1.6; color:var(--ink2); }
+  .desc{ font-size:13px; line-height:1.65; color:var(--faint); }
+  .card-foot{
+    margin-top:auto; display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding-top:12px; border-top:1px solid var(--hair);
+  }
+  .chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .chip{
+    font-size:11px; color:var(--ink2); background:var(--chip);
+    border:1px solid var(--chip-line); border-radius:3px; padding:3px 7px; white-space:nowrap;
+  }
+  .date{ font-size:11px; color:var(--faint); white-space:nowrap; }
+
+  .badge{
+    font-size:11px; font-weight:600; border-radius:3px;
+    padding:3px 8px; white-space:nowrap; border:1px solid transparent;
+  }
+  .badge.run  { color:#1F6A4D; background:#EAF2ED; border-color:#D3E4DA; }
+  .badge.test { color:#8A6A16; background:#F6F1E3; border-color:#E8DFC8; }
+  .badge.dev  { color:#5B6371; background:#F0F2F5; border-color:#E1E5EA; }
+  .badge.soon { color:#6B7480; background:#F0F2F5; border-color:#E1E5EA; }
+
+  .empty{
+    background:#fff; border:1px dashed #D6DBE1; border-radius:4px;
+    padding:56px 24px; text-align:center;
+  }
+  .empty-title{ font-size:16px; font-weight:700; color:var(--ink); }
+  .empty-text{ margin-top:8px; font-size:13px; line-height:1.7; color:var(--ink2); }
+
+  /* ── 하단 ───────────────────────────────── */
+  .foot{ background:var(--navy); color:#fff; }
+  .foot-in{ padding:28px 20px; display:flex; flex-direction:column; gap:16px; }
+  .foot-name{ font-size:14px; font-weight:700; }
+  .foot-role{ font-size:12px; color:#A9B6C6; margin-top:4px; }
+  .foot-contact{ padding-top:14px; border-top:1px solid #24507A; }
+  .foot-label{ font-size:12px; color:#A9B6C6; }
+  .foot-line{ font-size:13px; margin-top:4px; }
+  .foot a{ color:#fff; text-decoration:none; border-bottom:1px solid #4C79A0; }
+  .foot a:hover{ border-bottom-color:#fff; }
+
+  /* ── 태블릿 (2열) ───────────────────────── */
+  @media (min-width:640px){
+    .head-in{ padding:48px 32px 36px; }
+    .controls-in{ padding:22px 32px; flex-direction:row; align-items:center; }
+    .search{ max-width:320px; flex:0 0 auto; }
+    .list{ padding:32px 32px 64px; }
+    .grid{ grid-template-columns:repeat(2,1fr); gap:16px; }
+    .card{ padding:24px; min-height:196px; }
+    .name{ font-size:18px; }
+    h1{ font-size:36px; }
+    .sub{ font-size:17px; }
+    .foot-in{ padding:36px 32px; flex-direction:row; justify-content:space-between; align-items:flex-end; }
+    .foot-contact{ padding-top:0; border-top:0; text-align:right; }
+  }
+
+  /* ── PC (3열) ───────────────────────────── */
+  @media (min-width:1024px){
+    .head-in{ padding:56px 40px 44px; }
+    .controls-in{ padding:24px 40px; }
+    .list{ padding:40px 40px 72px; }
+    .grid{ grid-template-columns:repeat(3,1fr); gap:20px; }
+    .card{ padding:28px; }
+    .name{ font-size:19px; }
+    .tagline{ font-size:14px; }
+    .desc{ font-size:13px; }
+    .chip,.date,.badge{ font-size:12px; }
+    h1{ font-size:44px; }
+    .sub{ font-size:18px; }
+    .foot-in{ padding:44px 40px; }
+  }
+
+  @media (prefers-reduced-motion:reduce){ *{ transition:none !important; } }
+</style>
+</head>
+
+<body>
+
+<header class="head">
+  <div class="wrap head-in">
+    <div class="org" id="p-org"></div>
+    <h1 id="p-title"></h1>
+    <p class="sub" id="p-sub"></p>
+    <div class="who" id="p-who"></div>
+  </div>
+</header>
+
+<section class="controls">
+  <div class="wrap controls-in">
+    <input id="search" class="search" type="search" placeholder="앱 이름·설명으로 검색" aria-label="앱 검색" autocomplete="off" />
+    <div class="tags" id="tags" role="group" aria-label="분류 태그"></div>
+  </div>
+</section>
+
+<main class="wrap list">
+  <div class="meta">
+    <div class="count" id="count" role="status" aria-live="polite"></div>
+    <div class="sort">최근 수정순</div>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div>
+      <div class="foot-name" id="f-name"></div>
+      <div class="foot-role" id="f-role"></div>
+    </div>
+    <div class="foot-contact" id="f-contact"></div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var STATUS = {
+    "운영중":   "run",
+    "테스트중": "test",
+    "개발중":   "dev"
+  };
+
+  var elGrid   = document.getElementById("grid");
+  var elTags   = document.getElementById("tags");
+  var elCount  = document.getElementById("count");
+  var elSearch = document.getElementById("search");
+
+  var activeTag = "전체";
+  var keyword   = "";
+
+  /* 마지막 수정일을 정렬용 숫자로 (2026.08.28 → 20260828) */
+  function dateKey(v) {
+    var digits = String(v || "").replace(/[^0-9]/g, "");
+    return digits ? parseInt(digits.slice(0, 8).padEnd(8, "0"), 10) : 0;
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  /* 링크가 http(s)일 때만 클릭 가능하게 (그 외에는 준비중 처리) */
+  function safeUrl(u) {
+    var s = String(u || "").trim();
+    return /^https?:\/\//i.test(s) ? s : "";
+  }
+
+  var apps = (typeof APPS !== "undefined" && Array.isArray(APPS) ? APPS : [])
+    .slice()
+    .sort(function (a, b) { return dateKey(b.updated) - dateKey(a.updated); });
+
+  /* ── 상단·하단 개인 정보 채우기 ── */
+  var P = (typeof PROFILE !== "undefined" && PROFILE) ? PROFILE : {};
+  document.getElementById("p-org").textContent   = P.org || "";
+  document.getElementById("p-title").textContent = P.title || "";
+  document.getElementById("p-sub").textContent   = P.subtitle || "";
+  document.getElementById("p-who").textContent   =
+    [P.name, P.org, P.role].filter(Boolean).join(" · ");
+  if (P.title) { document.title = P.title; }
+
+  document.getElementById("f-name").textContent = P.name || "";
+  document.getElementById("f-role").textContent =
+    [P.org, P.role].filter(Boolean).join(" · ");
+
+  var fc = document.getElementById("f-contact");
+  var lines = [];
+  if (P.contact) { lines.push('<div class="foot-line">' + esc(P.contact) + "</div>"); }
+  if (P.email)   { lines.push('<div class="foot-line"><a href="mailto:' + esc(P.email) + '">' + esc(P.email) + "</a></div>"); }
+  fc.innerHTML = lines.length
+    ? '<div class="foot-label">도구 관련 문의 · 개선 요청</div>' + lines.join("")
+    : "";
+
+  /* ── 태그 버튼 만들기 (APPS에 쓰인 태그를 자동 수집) ── */
+  var tagList = ["전체"];
+  apps.forEach(function (a) {
+    (a.tags || []).forEach(function (t) {
+      t = String(t).trim();
+      if (t && tagList.indexOf(t) === -1) { tagList.push(t); }
+    });
+  });
+
+  tagList.forEach(function (t) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "tag";
+    b.textContent = t;
+    b.setAttribute("aria-pressed", String(t === activeTag));
+    b.addEventListener("click", function () {
+      activeTag = t;
+      Array.prototype.forEach.call(elTags.children, function (c) {
+        c.setAttribute("aria-pressed", String(c.textContent === activeTag));
+      });
+      render();
+    });
+    elTags.appendChild(b);
+  });
+
+  /* ── 검색 ── */
+  elSearch.addEventListener("input", function () {
+    keyword = elSearch.value.trim().toLowerCase();
+    render();
+  });
+
+  /* ── 카드 한 장 ── */
+  function cardHTML(a) {
+    var url    = safeUrl(a.url);
+    var ready  = !!url;
+    var status = ready ? (a.status || "개발중") : "준비중";
+    var cls    = ready ? (STATUS[a.status] || "dev") : "soon";
+
+    var chips = (a.tags || []).map(function (t) {
+      return '<span class="chip">' + esc(t) + "</span>";
+    }).join("");
+
+    var inner =
+      '<div class="card-top">' +
+        '<div class="name">' + esc(a.name) + "</div>" +
+        '<span class="badge ' + cls + '">' + esc(status) + "</span>" +
+      "</div>" +
+      (a.tagline     ? '<div class="tagline">' + esc(a.tagline) + "</div>" : "") +
+      (a.description ? '<div class="desc">'    + esc(a.description) + "</div>" : "") +
+      '<div class="card-foot">' +
+        '<div class="chips">' + chips + "</div>" +
+        '<div class="date">' + esc(a.updated || "") + (a.updated ? " 수정" : "") + "</div>" +
+      "</div>";
+
+    if (ready) {
+      return '<a class="card" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + inner + "</a>";
+    }
+    return '<div class="card soon" aria-disabled="true">' + inner + "</div>";
+  }
+
+  /* ── 화면 그리기 ── */
+  function render() {
+    var shown = apps.filter(function (a) {
+      var byTag = activeTag === "전체" || (a.tags || []).indexOf(activeTag) !== -1;
+      if (!byTag) { return false; }
+      if (!keyword) { return true; }
+      var hay = [a.name, a.tagline, a.description, (a.tags || []).join(" ")]
+        .join(" ").toLowerCase();
+      return hay.indexOf(keyword) !== -1;
+    });
+
+    elCount.textContent = "도구 " + shown.length + "개";
+
+    if (!apps.length) {
+      elGrid.innerHTML =
+        '<div class="empty" style="grid-column:1/-1">' +
+          '<div class="empty-title">아직 등록된 도구가 없습니다</div>' +
+          '<div class="empty-text">index.html 파일 맨 위의 APPS 목록에 앱 정보를 한 덩어리 넣으면<br>이 자리에 카드가 나타납니다.</div>' +
+        "</div>";
+      return;
+    }
+
+    if (!shown.length) {
+      elGrid.innerHTML =
+        '<div class="empty" style="grid-column:1/-1">' +
+          '<div class="empty-title">조건에 맞는 도구가 없습니다</div>' +
+          '<div class="empty-text">검색어를 지우거나 태그를 “전체”로 바꿔 보세요.</div>' +
+        "</div>";
+      return;
+    }
+
+    elGrid.innerHTML = shown.map(cardHTML).join("");
+  }
+
+  render();
+})();
+</script>
+
+</body>
+</html>
